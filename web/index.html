@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,20 +16,20 @@
 
 <header>
   <h1>Lagezentrum<small id="gwName"></small></h1>
-  <div class="status" id="status" data-state="connecting"><span class="dot"></span><span id="statusText">Connecting …</span></div>
-  <button class="tool" id="openSystemStatus" title="Data source and service status">System</button>
-  <div class="filters" role="group" aria-label="Filter view">
-    <button class="chip" data-f="out" aria-pressed="true"><i class="c-out"></i>Out</button>
-    <button class="chip" data-f="in" aria-pressed="true"><i class="c-in"></i>In</button>
-    <button class="chip" data-f="blocked" aria-pressed="false"><i class="c-blocked"></i>Blocked</button>
-    <button class="chip" data-f="internal" aria-pressed="false"><i class="c-internal"></i>Internal</button>
+  <div class="status" id="status" data-state="connecting"><span class="dot"></span><span id="statusText">Verbinde …</span></div>
+  <button class="tool" id="openSystemStatus" title="Datenquellen und Dienste">Systemstatus</button>
+  <div class="filters" role="group" aria-label="Verkehrsfilter">
+    <button class="chip" data-f="out" aria-pressed="true"><i class="c-out"></i>Ausgehend</button>
+    <button class="chip" data-f="in" aria-pressed="true"><i class="c-in"></i>Eingehend</button>
+    <button class="chip" data-f="blocked" aria-pressed="false"><i class="c-blocked"></i>Blockiert</button>
+    <button class="chip" data-f="internal" aria-pressed="false"><i class="c-internal"></i>Intern</button>
     <button class="chip" data-f="dns" aria-pressed="false"><i class="c-mute"></i>DNS</button>
   </div>
-  <button class="tool" id="openCountries" title="All countries at a glance">Countries</button>
-  <button class="tool" id="openDevices" title="Devices and names">Devices</button>
-  <button class="tool" id="openAlerts" title="Notification archive">Alerts <span id="alertCount" hidden></span></button>
-  <button class="tool" id="openHistory" title="Search history (/)">History</button>
-  <button class="tool icon" id="openSettings" title="Settings" aria-label="Settings" aria-controls="settings">⚙</button>
+  <button class="tool" id="openCountries" title="Alle Länder im Überblick">Länder</button>
+  <button class="tool" id="openDevices" title="Geräte und Namen">Geräte</button>
+  <button class="tool" id="openAlerts" title="Benachrichtigungsarchiv">Meldungen <span id="alertCount" hidden></span></button>
+  <button class="tool" id="openHistory" title="Verlauf durchsuchen (/)">Verlauf</button>
+  <button class="tool icon" id="openSettings" title="Einstellungen" aria-label="Einstellungen" aria-controls="settings">⚙</button>
   <div class="settings" id="settings" hidden role="dialog" aria-label="Settings">
     <div class="set-group">
       <h3>Live</h3>
@@ -84,15 +84,23 @@
   <div class="clock" id="clock">--:--:--</div>
 </header>
 
+<section class="summary" aria-label="Schnellübersicht">
+  <div class="summary-item"><span>Status</span><strong id="summaryStatus">Verbinde …</strong></div>
+  <div class="summary-item"><span>Ausgehend · 24 h</span><strong id="summaryOut">–</strong></div>
+  <div class="summary-item"><span>Blockiert · 24 h</span><strong id="summaryBlocked">–</strong></div>
+  <button class="summary-item summary-alerts" id="summaryAlerts"><span>Ungelesene Meldungen</span><strong id="summaryUnread">0</strong></button>
+</section>
+
 <section class="map-tools" aria-label="Globe filters">
-  <select id="mapLocation" aria-label="Home location"><option value="">All locations</option></select>
-  <select id="mapDevice" aria-label="Filter by device"><option value="">All devices</option></select>
-  <input id="mapCountry" list="mapCountries" maxlength="2" placeholder="Country code" aria-label="Filter by country">
+  <select id="mapLocation" aria-label="Heimatstandort"><option value="">Alle Standorte</option></select>
+  <select id="mapDevice" aria-label="Nach Gerät filtern"><option value="">Alle Geräte</option></select>
+  <input id="mapCountry" list="mapCountries" maxlength="2" placeholder="Ländercode" aria-label="Nach Land filtern">
   <datalist id="mapCountries"></datalist>
-  <input id="mapProvider" list="mapProviders" placeholder="Provider" aria-label="Filter by provider">
+  <input id="mapProvider" list="mapProviders" placeholder="Anbieter" aria-label="Nach Anbieter filtern">
   <datalist id="mapProviders"></datalist>
-  <select id="mapRule" aria-label="Filter by alert rule"><option value="">All rules</option></select>
-  <button type="button" class="tool" id="timeTravelOpen">Time travel</button>
+  <select id="mapRule" aria-label="Nach Meldungsregel filtern"><option value="">Alle Regeln</option></select>
+  <button type="button" class="tool" id="toggleRotate" aria-pressed="false" title="Globusrotation umschalten">Rotation</button>
+  <button type="button" class="tool" id="timeTravelOpen">Zeitreise</button>
 </section>
 <section class="timeline" id="timeTravel" hidden aria-label="Historical playback">
   <div class="timeline-head"><strong>Historical playback</strong><button type="button" class="tool" id="timeTravelClose" aria-label="Close">✕</button></div>
@@ -184,6 +192,21 @@
 </aside>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="onboarding" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+  <div class="onboarding-box">
+    <div class="kicker">Willkommen im Lagezentrum</div>
+    <h2 id="onboardingTitle">Dein Netzwerk auf einen Blick</h2>
+    <p>Der Globus zeigt aktuelle Verbindungen. Ausgehend ist blau, eingehend erlaubt ist grün, blockierte Zugriffe sind rot und interner VLAN-Verkehr ist violett.</p>
+    <p>Mit den Filtern oben kannst du die Ansicht fokussieren. Klicke auf Länder, Punkte oder Einträge, um Details und Verlauf zu öffnen.</p>
+    <div class="onboarding-actions"><button class="tool" id="onboardingClose">Später</button><button class="tool primary" id="onboardingDone">Verstanden</button></div>
+  </div>
+</div>
+<nav class="mobile-nav" aria-label="Schnellnavigation">
+  <button type="button" data-mobile-action="summaryAlerts">Meldungen<span id="mobileAlertCount" hidden></span></button>
+  <button type="button" data-mobile-action="openHistory">Verlauf</button>
+  <button type="button" data-mobile-action="openDevices">Geräte</button>
+  <button type="button" data-mobile-action="openSettings">Einstellungen</button>
+</nav>
 
 <div class="drawer" id="dossier" hidden role="dialog" aria-modal="true" aria-labelledby="dsTitle">
   <div class="drawer-box dossier-box">

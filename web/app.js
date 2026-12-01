@@ -46,9 +46,9 @@
   // ?lite: für schwache Anzeigegeräte (Pi-Kiosk) – ohne Relief, Sterne und mit weniger Bögen
   const lite = params.has('lite');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LOCALE = 'en-GB';   // English labels, 24-hour clock and day-first dates
+  const LOCALE = 'de-DE';
   const nf = new Intl.NumberFormat(LOCALE);
-  const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+  const regionNames = (() => { try { return new Intl.DisplayNames(['de'], { type: 'region' }); } catch { return null; } })();
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -176,10 +176,10 @@
       select.replaceChildren(new Option(first, ''), ...entries.map(([value, label]) => new Option(label, value)));
       if ([...select.options].some(option => option.value === selected)) select.value = selected;
     };
-    replaceOptions($('mapLocation'), 'All locations', CONFIG.locations.map(home => [home.id, home.label]));
+    replaceOptions($('mapLocation'), 'Alle Standorte', CONFIG.locations.map(home => [home.id, home.label]));
     const devices = new Map([...names].map(([ip, name]) => [ip, name || ip]));
     spots.forEach(spot => { if (spot.local_ip && !devices.has(spot.local_ip)) devices.set(spot.local_ip, spot.local_ip); });
-    replaceOptions($('mapDevice'), 'All devices', [...devices].sort((a, b) => a[1].localeCompare(b[1])));
+    replaceOptions($('mapDevice'), 'Alle Geräte', [...devices].sort((a, b) => a[1].localeCompare(b[1])));
     const countries = new Set([...countryStats.keys(), ...[...spots.values()].map(spot => spot.cc).filter(Boolean)]);
     $('mapCountries').replaceChildren(...[...countries].sort().map(cc => new Option(country(cc, cc), cc)));
     const providers = new Set([...spots.values()].map(spot => spot.org).filter(Boolean));
@@ -190,7 +190,7 @@
       rules.set(value, `${alert.title}: ${alert.targetValue}`);
       alertTargets.add(`${alert.targetType}:${alert.targetValue}`);
     }
-    replaceOptions($('mapRule'), 'All rule alerts', [...rules]);
+    replaceOptions($('mapRule'), 'Alle Meldungsregeln', [...rules]);
     refreshPolys(); refreshPoints();
   }
   function applyMapFilters() {
@@ -616,6 +616,8 @@
       $('t-' + k).textContent = fmtNum(t[k]?.hits || 0);
       const v = $('v-' + k); if (v) v.textContent = t[k]?.bytes ? '· ' + fmtBytes(t[k].bytes) : '';
     }
+    $('summaryOut').textContent = fmtNum(t.out?.hits || 0);
+    $('summaryBlocked').textContent = fmtNum(t.blocked?.hits || 0);
   }
 
   const statsState = $('statsState');
@@ -672,7 +674,7 @@
       statsState.textContent = '';
     } catch (err) {
       console.warn('Stats not loaded:', err);
-      statsState.textContent = '· history unavailable';
+      statsState.textContent = '· Verlauf nicht verfügbar';
     }
   }
 
@@ -708,7 +710,7 @@
     netflow: 'NetFlow / IPFIX', firewall: 'Firewall events',
     geoipCity: 'GeoIP city database', geoipAsn: 'GeoIP ASN database'
   };
-  const statusLabels = { healthy: 'Online', warning: 'Needs update', idle: 'Idle', waiting: 'Waiting for data', down: 'Unavailable' };
+  const statusLabels = { healthy: 'Online', warning: 'Aktualisierung nötig', idle: 'Inaktiv', waiting: 'Warte auf Daten', down: 'Nicht verfügbar' };
   const timeAgo = value => {
     if (!value) return '';
     const seconds = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 1000));
@@ -734,7 +736,7 @@
         item.append(title, state, el('p', null, detail));
         return item;
       }));
-      $('systemStatusChecked').textContent = `Checked ${new Date(data.checkedAt).toLocaleTimeString(LOCALE)}`;
+      $('systemStatusChecked').textContent = `Geprüft ${new Date(data.checkedAt).toLocaleTimeString(LOCALE)}`;
     } catch (err) {
       statusItems.replaceChildren(el('p', 'result-info err', String(err.message || err)));
       $('systemStatusChecked').textContent = '';
@@ -832,7 +834,12 @@
 
   // ---------- Live-Verbindung ----------
   const statusEl = $('status'), statusText = $('statusText'), hint = $('hint');
-  const setStatus = (state, text) => { if (statusEl.dataset.state !== state || statusText.textContent !== text) { statusEl.dataset.state = state; statusText.textContent = text; } };
+  const setStatus = (state, text) => {
+    if (statusEl.dataset.state !== state || statusText.textContent !== text) {
+      statusEl.dataset.state = state; statusText.textContent = text;
+      $('summaryStatus').textContent = text;
+    }
+  };
   function showHint(text, withDemo) {
     hint.hidden = false; hint.replaceChildren(text);
     if (withDemo) { const b = el('button', null, 'Start demo'); b.addEventListener('click', startDemo); hint.append(b); }
@@ -841,7 +848,7 @@
 
   function connect() {
     clearTimeout(reconnectTimer);
-    setStatus('connecting', 'Connecting …');
+    setStatus('connecting', 'Verbinde …');
     try { ws = new WebSocket(CONFIG.wsUrl); } catch { return scheduleReconnect(); }
     ws.onopen = () => { fails = 0; hint.hidden = true; lastEventAt = Date.now(); setStatus('live', 'Live'); };
     ws.onmessage = m => { try { handle(JSON.parse(m.data)); } catch {} };
@@ -851,7 +858,7 @@
   function scheduleReconnect() {
     fails++;
     const wait = Math.min(30, 2 ** Math.min(fails, 5));
-    setStatus('down', `Disconnected · retrying in ${wait} s`);
+    setStatus('down', `Getrennt · neuer Versuch in ${wait} s`);
     if (fails >= 2) checkSession();   // WebSocket meldet 401 nicht – Sitzung gezielt prüfen
     if (fails >= 3) showHint('No live stream at /ws. Is the collector running? (docker compose ps)', true);
     reconnectTimer = setTimeout(() => { if (!demoTimer) connect(); }, wait * 1000);
@@ -1882,6 +1889,10 @@
     const badge = $('alertCount');
     badge.hidden = !unread;
     badge.textContent = unread ? String(unread) : '';
+    $('summaryUnread').textContent = String(unread);
+    const mobileBadge = $('mobileAlertCount');
+    mobileBadge.hidden = !unread;
+    mobileBadge.textContent = unread ? String(unread) : '';
   }
   function renderAlerts() {
     const filter = $('alertFilter').value;
@@ -1957,6 +1968,7 @@
     showOverlay(alertDrawer);
     try { await refreshAlerts(); } catch (err) { $('alertInfo').textContent = `Could not load archive: ${err.message || err}`; }
   });
+  $('summaryAlerts').addEventListener('click', () => $('openAlerts').click());
   $('alertsClose').addEventListener('click', () => hideOverlay(alertDrawer));
   alertDrawer.addEventListener('click', ev => { if (ev.target === alertDrawer) hideOverlay(alertDrawer); });
   const ruleDrawer = $('rules');
@@ -2107,6 +2119,25 @@
     syncBrowserNotificationSetting();
   });
 
+  // Erststart kurz erklären, danach nicht erneut stören.
+  const onboarding = $('onboarding');
+  if (!store.get('onboardingSeen', false)) onboarding.hidden = false;
+  const finishOnboarding = () => { onboarding.hidden = true; store.set('onboardingSeen', true); };
+  $('onboardingClose').addEventListener('click', finishOnboarding);
+  $('onboardingDone').addEventListener('click', finishOnboarding);
+  onboarding.addEventListener('click', ev => { if (ev.target === onboarding) finishOnboarding(); });
+
+  // Auf kleinen Bildschirmen bleiben die wichtigsten Bereiche jederzeit erreichbar.
+  const mobileActions = {
+    summaryAlerts: () => $('openAlerts').click(),
+    openHistory: () => $('openHistory').click(),
+    openDevices: () => $('openDevices').click(),
+    openSettings: () => $('openSettings').click()
+  };
+  document.querySelectorAll('[data-mobile-action]').forEach(button => {
+    button.addEventListener('click', () => mobileActions[button.dataset.mobileAction]());
+  });
+
   // ---------- Einstellungen ----------
   const setBox = $('settings');
   const fmtDec = (v, d = 1) => (+v).toFixed(d);
@@ -2149,6 +2180,10 @@
       input.closest('.opt').classList.toggle('disabled', off || (o.key === 'rotateSpeed' && !settings.autoRotate));
     }
     $('liteInfo').hidden = !lite;
+    const rotateButton = $('toggleRotate');
+    rotateButton.setAttribute('aria-pressed', String(!!settings.autoRotate));
+    rotateButton.textContent = settings.autoRotate ? 'Rotation an' : 'Rotation aus';
+    rotateButton.title = settings.autoRotate ? 'Globusrotation ausschalten' : 'Globusrotation einschalten';
   }
   for (const o of OPTS) {
     $(o.id).addEventListener(o.type === 'range' ? 'input' : 'change', ev => {
@@ -2163,6 +2198,12 @@
   $('openSettings').addEventListener('click', ev => { ev.stopPropagation(); setBox.hidden = !setBox.hidden; syncSettingsUi(); });
   document.addEventListener('click', ev => { if (!setBox.hidden && !setBox.contains(ev.target)) setBox.hidden = true; });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') setBox.hidden = true; });
+  $('toggleRotate').addEventListener('click', () => {
+    settings.autoRotate = !settings.autoRotate;
+    applyGlobeSettings();
+    syncSettingsUi();
+    saveSettings();
+  });
   const saveSettings = () => store.set('settings', settings);
   $('resetView').addEventListener('click', () => {
     if (settings.view === 'flat') flatFocus(20, CONFIG.home.lng, 1);

@@ -76,7 +76,14 @@ header h1 small { color: var(--mute); font-weight: 400; font-size: 15px; margin-
 .chip { padding-left: 10px; }
 .chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .chip[aria-pressed="false"] { opacity: .45; }
-.map-tools { position: fixed; z-index: 4; top: calc(72px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(940px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--panel-solid) 88%, transparent); }
+.summary { position: fixed; z-index: 4; top: calc(56px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 1px; width: min(760px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--line); }
+.summary-item { min-width: 0; padding: 6px 10px; border: 0; background: color-mix(in srgb, var(--panel-solid) 90%, transparent); color: var(--text); text-align: left; }
+.summary-item span, .summary-item strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary-item span { color: var(--mute); font-size: 11px; }
+.summary-item strong { font: 500 15px var(--mono); }
+.summary-alerts { cursor: pointer; }
+.summary-alerts:hover { background: var(--primary); }
+.map-tools { position: fixed; z-index: 4; top: calc(104px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(940px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--panel-solid) 88%, transparent); }
 .map-tools select, .map-tools input, .timeline select { min-width: 0; max-width: 190px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--ink); color: var(--text); font-size: 13px; }
 .map-tools input { width: 130px; }
 .timeline { position: fixed; z-index: 7; left: 50%; bottom: max(42px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--panel-solid) 94%, transparent); box-shadow: 0 8px 30px #0008; }
@@ -308,8 +315,21 @@ table.grid td[data-dir="out"] { color: var(--out); } table.grid td[data-dir="in"
 .toast.limit .kick { color: var(--blocked); }
 .toast.out { opacity: 0; transform: translateY(-6px); }
 @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+.onboarding { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4,10,20,.72); }
+.onboarding-box { width: min(480px, 100%); padding: 24px; background: var(--panel-solid); border: 1px solid var(--primary-line); border-radius: 8px; box-shadow: 0 20px 60px #000b; }
+.onboarding-box h2 { margin: 4px 0 12px; font-size: 24px; }
+.onboarding-box p { color: var(--mute); }
+.onboarding-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.mobile-nav { display: none; }
 @media (max-width: 900px) { .drawer-head { flex-wrap: wrap; } .ds-head { width: 100%; } }
 @media (max-width: 650px) {
+  body { padding-bottom: 62px; }
+  .summary { top: calc(106px + env(safe-area-inset-top, 0px)); grid-template-columns: repeat(2, 1fr); }
+  .map-tools { top: calc(166px + env(safe-area-inset-top, 0px)); }
+  .mobile-nav { position: fixed; z-index: 11; display: grid; grid-template-columns: repeat(4, 1fr); right: 0; bottom: 0; left: 0; padding: 6px max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--panel-solid) 96%, transparent); border-top: 1px solid var(--line); }
+  .mobile-nav button { position: relative; border: 0; background: transparent; color: var(--mute); padding: 7px 3px; font-size: 12px; cursor: pointer; }
+  .mobile-nav button:hover, .mobile-nav button:focus-visible { color: var(--text); }
+  .mobile-nav button span { position: absolute; top: 0; right: 12%; min-width: 16px; padding: 1px 4px; border-radius: 99px; background: var(--blocked); color: #fff; font: 10px var(--mono); }
   .alert-list li { grid-template-columns: 1fr auto; }
   .alert-list time, .alert-list .alert-type { grid-column: 1; }
   .alert-list .alert-actions { grid-column: 2; grid-row: 1 / span 3; }
