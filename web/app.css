@@ -310,6 +310,11 @@ table.grid td[data-dir="out"] { color: var(--out); } table.grid td[data-dir="in"
 .pen { background: none; border: 0; color: var(--mute); cursor: pointer; padding: 0 4px; margin-left: 4px; font-size: 13px; opacity: .55; }
 .pen:hover { color: #f2c14e; opacity: 1; }
 #ticker li { position: relative; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.panel-head h2 { margin-right: auto; }
+.live-filters { display: flex; gap: 3px; }
+.live-filter { background: transparent; border: 1px solid var(--line); border-radius: 3px; color: var(--mute); cursor: pointer; font: 11px var(--sans); padding: 3px 6px; }
+.live-filter:hover, .live-filter.active { color: var(--text); border-color: var(--primary-line); background: color-mix(in srgb, var(--primary) 75%, transparent); }
 #ticker .acts { position: absolute; right: 6px; top: 6px; display: none; gap: 4px; }
 #ticker li:hover .acts, #ticker li:focus-within .acts { display: flex; }
 #ticker .acts button { background: var(--panel-solid); border: 1px solid var(--line); border-radius: 3px; font-size: 11.5px; padding: 1px 6px; cursor: pointer; color: var(--mute); }

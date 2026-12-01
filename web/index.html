@@ -186,7 +186,15 @@
 </aside>
 
 <aside class="panel" id="right">
-  <h2>Live <span id="rate">· 0 per minute</span></h2>
+  <div class="panel-head">
+    <h2>Live <span id="rate">· 0 per minute</span></h2>
+    <div class="live-filters" role="group" aria-label="Live-Richtung">
+      <button type="button" class="live-filter active" data-live-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="live-filter" data-live-filter="out" aria-pressed="false">Out</button>
+      <button type="button" class="live-filter" data-live-filter="blocked" aria-pressed="false">Blocked</button>
+      <button type="button" class="live-filter" data-live-filter="in" aria-pressed="false">In</button>
+    </div>
+  </div>
   <ul id="ticker" aria-live="off"></ul>
   <div class="hint" id="hint" hidden></div>
 </aside>

@@ -393,7 +393,24 @@
   const stamps = [];
   const internalSeen = new Map();
   const ticker = $('ticker');
+  let liveFilter = 'all';
   let lastEventAt = 0;
+
+  function applyLiveFilter() {
+    document.querySelectorAll('.live-filter').forEach(button => {
+      const active = button.dataset.liveFilter === liveFilter;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    ticker.querySelectorAll('li[data-dir]').forEach(item => {
+      item.hidden = liveFilter !== 'all' && item.dataset.dir !== liveFilter;
+    });
+  }
+
+  document.querySelectorAll('.live-filter').forEach(button => button.addEventListener('click', () => {
+    liveFilter = button.dataset.liveFilter;
+    applyLiveFilter();
+  }));
 
   function makeItem(e) {
     const li = el('li', 'fresh'); li.dataset.dir = e.dir; li.tabIndex = 0;
@@ -452,6 +469,7 @@
     const batch = queue.splice(0, queue.length).slice(-12);
     for (const e of batch) ticker.prepend(makeItem(e));
     while (ticker.children.length > CONFIG.tickerMax) ticker.lastChild.remove();
+    applyLiveFilter();
   }, 250);
 
   setInterval(() => {
