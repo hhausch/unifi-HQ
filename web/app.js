@@ -72,7 +72,7 @@
   const DEFAULT_SETTINGS = { smooth: true, arcStyle: 'strong', arcRate: 10, choropleth: true, alerts: true,
     browserNotifications: false,
     // Oberfläche
-    theme: 'navy', palette: 'default', uiScale: 1, panelAlpha: 0.76, showLeft: true, showRight: true,
+    theme: 'navy', palette: 'default', uiScale: 1, panelAlpha: 0.76, showLeft: true, showRight: true, rightCollapsed: false,
     // Globus
     view: 'globe', autoRotate: !reduceMotion, rotateSpeed: 0.3, globeStyle: 'night', relief: true, stars: true, atmosphere: true,
     borders: true, points: true, homeLabel: true, hotspotMetric: 'connections', arcHeight: 0.38 };
@@ -91,6 +91,11 @@
     $('left').hidden = !settings.showLeft; $('right').hidden = !settings.showRight;
     document.body.classList.toggle('no-left', !settings.showLeft);
     document.body.classList.toggle('no-right', !settings.showRight);
+    document.body.classList.toggle('right-collapsed', !!settings.rightCollapsed);
+    const rightToggle = $('rightToggle');
+    rightToggle.setAttribute('aria-expanded', String(!settings.rightCollapsed));
+    rightToggle.title = settings.rightCollapsed ? 'Live-Anzeige ausklappen' : 'Live-Anzeige einklappen';
+    rightToggle.querySelector('span').textContent = settings.rightCollapsed ? '‹' : '›';
   }
   applyUiSettings();
 
@@ -2202,6 +2207,11 @@
     settings.autoRotate = !settings.autoRotate;
     applyGlobeSettings();
     syncSettingsUi();
+    saveSettings();
+  });
+  $('rightToggle').addEventListener('click', () => {
+    settings.rightCollapsed = !settings.rightCollapsed;
+    applyUiSettings();
     saveSettings();
   });
   const saveSettings = () => store.set('settings', settings);
