@@ -2182,7 +2182,7 @@
     $('liteInfo').hidden = !lite;
     const rotateButton = $('toggleRotate');
     rotateButton.setAttribute('aria-pressed', String(!!settings.autoRotate));
-    rotateButton.textContent = settings.autoRotate ? 'Rotation an' : 'Rotation aus';
+    rotateButton.querySelector('.action-label').textContent = settings.autoRotate ? 'Rotation an' : 'Rotation aus';
     rotateButton.title = settings.autoRotate ? 'Globusrotation ausschalten' : 'Globusrotation einschalten';
   }
   for (const o of OPTS) {

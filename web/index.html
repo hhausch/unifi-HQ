@@ -17,18 +17,18 @@
 <header>
   <h1>Lagezentrum<small id="gwName"></small></h1>
   <div class="status" id="status" data-state="connecting"><span class="dot"></span><span id="statusText">Verbinde …</span></div>
-  <button class="tool" id="openSystemStatus" title="Datenquellen und Dienste">Systemstatus</button>
+  <button class="tool header-action" id="openSystemStatus" title="Datenquellen und Dienste" aria-label="Systemstatus"><span class="action-icon" aria-hidden="true">◌</span><span class="action-label">Systemstatus</span></button>
   <div class="filters" role="group" aria-label="Verkehrsfilter">
-    <button class="chip" data-f="out" aria-pressed="true"><i class="c-out"></i>Ausgehend</button>
-    <button class="chip" data-f="in" aria-pressed="true"><i class="c-in"></i>Eingehend</button>
-    <button class="chip" data-f="blocked" aria-pressed="false"><i class="c-blocked"></i>Blockiert</button>
-    <button class="chip" data-f="internal" aria-pressed="false"><i class="c-internal"></i>Intern</button>
-    <button class="chip" data-f="dns" aria-pressed="false"><i class="c-mute"></i>DNS</button>
+    <button class="chip" data-f="out" aria-pressed="true"><i class="c-out"></i><span class="chip-label">Ausgehend</span></button>
+    <button class="chip" data-f="in" aria-pressed="true"><i class="c-in"></i><span class="chip-label">Eingehend</span></button>
+    <button class="chip" data-f="blocked" aria-pressed="false"><i class="c-blocked"></i><span class="chip-label">Blockiert</span></button>
+    <button class="chip" data-f="internal" aria-pressed="false"><i class="c-internal"></i><span class="chip-label">Intern</span></button>
+    <button class="chip" data-f="dns" aria-pressed="false"><i class="c-mute"></i><span class="chip-label">DNS</span></button>
   </div>
-  <button class="tool" id="openCountries" title="Alle Länder im Überblick">Länder</button>
-  <button class="tool" id="openDevices" title="Geräte und Namen">Geräte</button>
-  <button class="tool" id="openAlerts" title="Benachrichtigungsarchiv">Meldungen <span id="alertCount" hidden></span></button>
-  <button class="tool" id="openHistory" title="Verlauf durchsuchen (/)">Verlauf</button>
+  <button class="tool header-action" id="openCountries" title="Alle Länder im Überblick" aria-label="Länder"><span class="action-icon" aria-hidden="true">◎</span><span class="action-label">Länder</span></button>
+  <button class="tool header-action" id="openDevices" title="Geräte und Namen" aria-label="Geräte"><span class="action-icon" aria-hidden="true">▦</span><span class="action-label">Geräte</span></button>
+  <button class="tool header-action" id="openAlerts" title="Benachrichtigungsarchiv" aria-label="Meldungen"><span class="action-icon" aria-hidden="true">⚠</span><span class="action-label">Meldungen</span> <span id="alertCount" hidden></span></button>
+  <button class="tool header-action" id="openHistory" title="Verlauf durchsuchen (/)" aria-label="Verlauf"><span class="action-icon" aria-hidden="true">⌕</span><span class="action-label">Verlauf</span></button>
   <button class="tool icon" id="openSettings" title="Einstellungen" aria-label="Einstellungen" aria-controls="settings">⚙</button>
   <div class="settings" id="settings" hidden role="dialog" aria-label="Settings">
     <div class="set-group">
@@ -99,8 +99,8 @@
   <input id="mapProvider" list="mapProviders" placeholder="Anbieter" aria-label="Nach Anbieter filtern">
   <datalist id="mapProviders"></datalist>
   <select id="mapRule" aria-label="Nach Meldungsregel filtern"><option value="">Alle Regeln</option></select>
-  <button type="button" class="tool" id="toggleRotate" aria-pressed="false" title="Globusrotation umschalten">Rotation</button>
-  <button type="button" class="tool" id="timeTravelOpen">Zeitreise</button>
+  <button type="button" class="tool header-action" id="toggleRotate" aria-pressed="false" title="Globusrotation umschalten" aria-label="Rotation"><span class="action-icon" aria-hidden="true">↻</span><span class="action-label">Rotation</span></button>
+  <button type="button" class="tool header-action" id="timeTravelOpen" title="Historische Wiedergabe" aria-label="Zeitreise"><span class="action-icon" aria-hidden="true">◷</span><span class="action-label">Zeitreise</span></button>
 </section>
 <section class="timeline" id="timeTravel" hidden aria-label="Historical playback">
   <div class="timeline-head"><strong>Historical playback</strong><button type="button" class="tool" id="timeTravelClose" aria-label="Close">✕</button></div>
